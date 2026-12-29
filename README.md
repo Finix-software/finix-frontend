@@ -43,7 +43,8 @@ Diseño pensado primero para celular (navegación inferior) y adaptado a computa
 | `/2fa/codigos`    | Códigos de recuperación (se muestran una sola vez) |
 | `/2fa/verificar`  | Código de 6 dígitos o de recuperación |
 | `/recuperar`      | Olvidé mi contraseña (correo + código 2FA) |
-| `/`               | Inicio, con el presupuesto del mes en porcentajes |
+| `/`               | Inicio: cifras del mes, presupuesto por grupo en pesos y gasto por categoría |
+| `/movimientos?mes=AAAA-MM` | Ingresos y gastos del mes; botón + para registrar, tocar uno para editarlo |
 | `/perfil`         | Nombre, cambio de contraseña, acceso a la configuración y cerrar sesión |
 | `/configuracion/categorias`  | Grupos y sus categorías: crear, editar, mover, eliminar |
 | `/configuracion/presupuesto` | Porcentaje de cada grupo por mes (deben sumar 100 %) |

@@ -1,25 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Alerta } from '../componentes/Alerta'
+import { CategoriasMes, CifrasMes, GruposMes } from '../componentes/ResumenMes'
 import { useAuth } from '../contexto/useAuth'
-import { configuracionApi, type Presupuesto } from '../lib/configuracionApi'
 import { mensajeDeError } from '../lib/errores'
 import { formatearPesos, primerNombre } from '../lib/formato'
-import { colorGrupo, mesActual, nombreMes } from '../lib/presupuesto'
+import { mesAnterior, movimientosApi, type ResumenMes } from '../lib/movimientosApi'
+import { mesActual, nombreMes } from '../lib/presupuesto'
 
-const RESUMEN = ['Ingresos', 'Gastado', 'Ahorrado', 'Disponible']
-
-/** Inicio: los montos del mes llegan en el Modulo 3; por ahora muestra el presupuesto en porcentajes. */
+/** Inicio: resumen del mes actual con el presupuesto por grupo y el gasto por categoria. */
 export function Inicio() {
   const { usuario } = useAuth()
   const estado = useLocation().state as { codigosRestantes?: number } | null
   const restantes = estado?.codigosRestantes
+  const [mes] = useState(mesActual)
+  const [resumen, setResumen] = useState<ResumenMes | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    movimientosApi
+      .resumen(mes.anio, mes.mes)
+      .then(setResumen)
+      .catch((e: unknown) => setError(mensajeDeError(e)))
+  }, [mes])
+
+  const sinMovimientos = resumen !== null && resumen.ingresosDelMes === 0 && resumen.gastado === 0
 
   return (
     <>
       <section className="saludo">
         <h1>Hola, {primerNombre(usuario?.nombre ?? '')} 👋</h1>
-        <p className="texto-suave">Este es tu espacio para llevar tus finanzas.</p>
+        <p className="texto-suave">Así va {nombreMes(mes, false)}.</p>
       </section>
 
       {restantes !== undefined && (
@@ -27,67 +38,41 @@ export function Inicio() {
           Entraste con un código de recuperación. Te quedan <strong>{restantes}</strong>.
         </Alerta>
       )}
-
-      <PresupuestoDelMes />
-
-      <div className="rejilla-resumen">
-        {RESUMEN.map((titulo) => (
-          <div key={titulo} className="mini-tarjeta">
-            <div className="titulo">{titulo}</div>
-            <div className="valor">{formatearPesos(0)}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="tarjeta">
-        <h2>
-          Resumen del mes <span className="etiqueta-pronto">Pronto</span>
-        </h2>
-        <p className="texto-suave" style={{ marginBottom: 0 }}>
-          Cuando registres ingresos y gastos, aquí verás cuánto llevas de cada grupo en pesos.
-        </p>
-      </div>
-    </>
-  )
-}
-
-function PresupuestoDelMes() {
-  const [mes] = useState(mesActual)
-  const [presupuesto, setPresupuesto] = useState<Presupuesto | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    configuracionApi
-      .presupuesto(mes.anio, mes.mes)
-      .then(setPresupuesto)
-      .catch((e: unknown) => setError(mensajeDeError(e)))
-  }, [mes])
-
-  const grupos = presupuesto?.grupos.filter((g) => !g.archivado) ?? []
-
-  return (
-    <section className="tarjeta" aria-labelledby="titulo-presupuesto-inicio">
-      <h2 id="titulo-presupuesto-inicio">Tu presupuesto de {nombreMes(mes, false)}</h2>
       {error && <Alerta tipo="error">{error}</Alerta>}
-      {!presupuesto && !error && <p className="texto-suave">Cargando…</p>}
-      {presupuesto && (
+      {!resumen && !error && <p className="texto-suave">Cargando…</p>}
+
+      {resumen && (
         <>
-          <div className="barra-presupuesto" aria-hidden="true">
-            {grupos.map((g, i) => (
-              <span key={g.grupoId} style={{ width: `${g.porcentaje}%`, background: colorGrupo(i, g.esAhorro) }} />
-            ))}
-          </div>
-          <ul className="leyenda-presupuesto">
-            {grupos.map((g, i) => (
-              <li key={g.grupoId}>
-                <span className="punto-color" style={{ background: colorGrupo(i, g.esAhorro) }} aria-hidden="true" />
-                {g.nombre} <strong>{g.porcentaje} %</strong>
-              </li>
-            ))}
-          </ul>
+          <CifrasMes resumen={resumen} />
+
+          {resumen.saldoPendiente > 0 && (
+            <Alerta tipo="aviso">
+              Lo que te pasaste en {nombreMes(mesAnterior(resumen), false)} (
+              {formatearPesos(resumen.saldoPendiente)}) quedó como gasto sin categoría.{' '}
+              <Link to="/movimientos">Elige la categoría</Link>.
+            </Alerta>
+          )}
+
+          {sinMovimientos && (
+            <Alerta tipo="info">
+              Aún no registras movimientos este mes. Empieza por tus ingresos en{' '}
+              <Link to="/movimientos">Movimientos</Link>.
+            </Alerta>
+          )}
+
+          <section className="tarjeta" aria-labelledby="titulo-presupuesto-inicio">
+            <h2 id="titulo-presupuesto-inicio">Presupuesto por grupo</h2>
+            <GruposMes resumen={resumen} />
+            <Link to="/configuracion/presupuesto">Ajustar porcentajes ›</Link>
+          </section>
+
+          <section className="tarjeta" aria-labelledby="titulo-categorias-inicio">
+            <h2 id="titulo-categorias-inicio">Gasto por categoría</h2>
+            <CategoriasMes resumen={resumen} />
+            <Link to="/movimientos">Ver movimientos ›</Link>
+          </section>
         </>
       )}
-      <Link to="/configuracion/presupuesto">Ajustar porcentajes ›</Link>
-    </section>
+    </>
   )
 }

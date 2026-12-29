@@ -1,20 +1,23 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 
 interface ItemNav {
   ruta: string
   texto: string
   icono: string
   pronto?: boolean
+  /** Otras rutas en las que este item se ve activo (p. ej. Perfil en Configuracion). */
+  tambien?: string[]
 }
 
 const ITEMS: ItemNav[] = [
   { ruta: '/', texto: 'Inicio', icono: '🏠' },
-  { ruta: '/movimientos', texto: 'Movimientos', icono: '📒', pronto: true },
+  { ruta: '/movimientos', texto: 'Movimientos', icono: '📒' },
   { ruta: '/ahorro', texto: 'Ahorro', icono: '🐷', pronto: true },
-  { ruta: '/perfil', texto: 'Perfil', icono: '👤' },
+  { ruta: '/perfil', texto: 'Perfil', icono: '👤', tambien: ['/configuracion', '/invitaciones'] },
 ]
 
 function Enlaces() {
+  const { pathname } = useLocation()
   return ITEMS.map((item) =>
     item.pronto ? (
       <span key={item.ruta} className="nav-item deshabilitado" aria-disabled="true" title="Próximamente">
@@ -24,7 +27,15 @@ function Enlaces() {
         {item.texto}
       </span>
     ) : (
-      <NavLink key={item.ruta} to={item.ruta} end className={({ isActive }) => `nav-item${isActive ? ' activo' : ''}`}>
+      <NavLink
+        key={item.ruta}
+        to={item.ruta}
+        end
+        className={({ isActive }) => {
+          const activo = isActive || item.tambien?.some((r) => pathname.startsWith(r))
+          return `nav-item${activo ? ' activo' : ''}`
+        }}
+      >
         <span className="icono-nav" aria-hidden="true">
           {item.icono}
         </span>

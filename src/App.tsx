@@ -9,6 +9,7 @@ import { Configurar2fa } from './paginas/Configurar2fa'
 import { Ingresar } from './paginas/Ingresar'
 import { Inicio } from './paginas/Inicio'
 import { Invitaciones } from './paginas/Invitaciones'
+import { Movimientos } from './paginas/Movimientos'
 import { NoEncontrada } from './paginas/NoEncontrada'
 import { Perfil } from './paginas/Perfil'
 import { PresupuestoMes } from './paginas/PresupuestoMes'
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
       { path: 'perfil', element: <Perfil /> },
+      { path: 'movimientos', element: <Movimientos /> },
       { path: 'invitaciones', element: <Invitaciones /> },
       {
         path: 'configuracion',

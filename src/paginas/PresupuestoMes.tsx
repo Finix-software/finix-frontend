@@ -1,24 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Alerta } from '../componentes/Alerta'
 import { BotonEnviar } from '../componentes/BotonEnviar'
+import { SelectorMes } from '../componentes/SelectorMes'
 import { configuracionApi, type Presupuesto } from '../lib/configuracionApi'
 import { mensajeDeError } from '../lib/errores'
-import {
-  colorGrupo,
-  estadoSuma,
-  limitarPorcentaje,
-  mesActual,
-  mismoMes,
-  moverMes,
-  nombreMes,
-  sumar,
-  type Mes,
-} from '../lib/presupuesto'
+import { colorGrupo, estadoSuma, limitarPorcentaje, mesActual, nombreMes, sumar, type Mes } from '../lib/presupuesto'
 
 /** Porcentaje del ingreso para cada grupo, mes a mes. */
 export function PresupuestoMes() {
-  const hoy = mesActual()
-  const [mes, setMes] = useState<Mes>(hoy)
+  const [mes, setMes] = useState<Mes>(mesActual)
 
   return (
     <>
@@ -26,23 +16,7 @@ export function PresupuestoMes() {
         Reparte tus ingresos del mes entre tus grupos. Un mes que no cambies usa los porcentajes del último mes que
         configuraste.
       </p>
-      <div className="selector-mes" role="group" aria-label="Mes del presupuesto">
-        <button type="button" className="boton boton-texto" onClick={() => setMes(moverMes(mes, -1))} aria-label="Mes anterior">
-          ‹
-        </button>
-        <div className="mes-elegido" aria-live="polite">
-          <strong>{nombreMes(mes)}</strong>
-          {mismoMes(mes, hoy) && <span className="texto-suave">Este mes</span>}
-        </div>
-        <button type="button" className="boton boton-texto" onClick={() => setMes(moverMes(mes, 1))} aria-label="Mes siguiente">
-          ›
-        </button>
-      </div>
-      {!mismoMes(mes, hoy) && (
-        <button type="button" className="boton boton-texto ir-hoy" onClick={() => setMes(hoy)}>
-          Volver a {nombreMes(hoy, false)}
-        </button>
-      )}
+      <SelectorMes mes={mes} alCambiar={setMes} etiqueta="Mes del presupuesto" />
       <EditorMes key={`${mes.anio}-${mes.mes}`} mes={mes} />
     </>
   )
