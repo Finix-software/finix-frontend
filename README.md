@@ -43,8 +43,11 @@ Diseño pensado primero para celular (navegación inferior) y adaptado a computa
 | `/2fa/codigos`    | Códigos de recuperación (se muestran una sola vez) |
 | `/2fa/verificar`  | Código de 6 dígitos o de recuperación |
 | `/recuperar`      | Olvidé mi contraseña (correo + código 2FA) |
-| `/`               | Inicio |
-| `/perfil`         | Nombre, cambio de contraseña y cerrar sesión |
+| `/`               | Inicio, con el presupuesto del mes en porcentajes |
+| `/perfil`         | Nombre, cambio de contraseña, acceso a la configuración y cerrar sesión |
+| `/configuracion/categorias`  | Grupos y sus categorías: crear, editar, mover, eliminar |
+| `/configuracion/presupuesto` | Porcentaje de cada grupo por mes (deben sumar 100 %) |
+| `/configuracion/ingresos`    | Tipos de ingreso propios |
 | `/invitaciones`   | Solo administradora: generar, ver y cancelar invitaciones |
 
 ## Sesión

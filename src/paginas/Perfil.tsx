@@ -136,6 +136,13 @@ export function Perfil() {
   return (
     <>
       <h1>Perfil</h1>
+      <div className="tarjeta">
+        <h2>Mis finanzas</h2>
+        <p className="texto-suave">Tus categorías y grupos, el porcentaje de cada grupo por mes y tus tipos de ingreso.</p>
+        <Link to="/configuracion" className="boton boton-primario">
+          Configurar mis finanzas
+        </Link>
+      </div>
       {usuario?.esAdmin && (
         <div className="tarjeta">
           <h2>Invitaciones</h2>

@@ -1,17 +1,21 @@
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { LayoutApp } from './componentes/LayoutApp'
 import { RutaPrivada, RutaPublica } from './componentes/Rutas'
 import { AuthProvider } from './contexto/AuthContext'
+import { CategoriasGrupos } from './paginas/CategoriasGrupos'
 import { CodigosRecuperacion } from './paginas/CodigosRecuperacion'
+import { Configuracion } from './paginas/Configuracion'
 import { Configurar2fa } from './paginas/Configurar2fa'
 import { Ingresar } from './paginas/Ingresar'
 import { Inicio } from './paginas/Inicio'
 import { Invitaciones } from './paginas/Invitaciones'
 import { NoEncontrada } from './paginas/NoEncontrada'
 import { Perfil } from './paginas/Perfil'
+import { PresupuestoMes } from './paginas/PresupuestoMes'
 import { Recuperar } from './paginas/Recuperar'
 import { Registro } from './paginas/Registro'
 import { RegistroInicial } from './paginas/RegistroInicial'
+import { TiposIngreso } from './paginas/TiposIngreso'
 import { Verificar2fa } from './paginas/Verificar2fa'
 
 const router = createBrowserRouter([
@@ -29,6 +33,16 @@ const router = createBrowserRouter([
       { index: true, element: <Inicio /> },
       { path: 'perfil', element: <Perfil /> },
       { path: 'invitaciones', element: <Invitaciones /> },
+      {
+        path: 'configuracion',
+        element: <Configuracion />,
+        children: [
+          { index: true, element: <Navigate to="categorias" replace /> },
+          { path: 'categorias', element: <CategoriasGrupos /> },
+          { path: 'presupuesto', element: <PresupuestoMes /> },
+          { path: 'ingresos', element: <TiposIngreso /> },
+        ],
+      },
     ],
   },
   { path: '*', element: <NoEncontrada /> },

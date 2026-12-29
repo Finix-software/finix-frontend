@@ -592,6 +592,320 @@ a {
   background: var(--error-fondo);
 }
 
+/* ---------- Configuracion de finanzas ---------- */
+.volver {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.pestanas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin: 0.5rem 0 1rem;
+  background: #e8ebe0;
+  border-radius: 999px;
+}
+
+.pestana {
+  padding: 0.55rem 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-align: center;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.pestana.activa {
+  color: #fff;
+  background: var(--primario);
+}
+
+.campo select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-sm);
+}
+
+.cabecera-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.cabecera-grupo h2 {
+  margin: 0;
+}
+
+.acciones-grupo {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.texto-peligro {
+  color: var(--error);
+}
+
+.nota-grupo {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.lista-categorias,
+.lista-tipos,
+.lista-porcentajes,
+.leyenda-presupuesto {
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+}
+
+.lista-categorias li + li,
+.lista-tipos li + li,
+.lista-porcentajes li + li {
+  border-top: 1px solid var(--borde);
+}
+
+.fila-categoria {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.4rem 0;
+  font: inherit;
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.nombre-categoria {
+  flex: 1;
+  font-weight: 600;
+}
+
+.punto-color {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.agregar {
+  padding-left: 0;
+  margin-top: 0.25rem;
+}
+
+.lista-tipos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.dialogo-formulario {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.selector-color {
+  padding: 0;
+  border: 0;
+}
+
+.selector-color legend {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.opcion-color {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.opcion-color input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.opcion-color:has(input:checked) {
+  box-shadow: 0 0 0 3px var(--superficie), 0 0 0 5px var(--evergreen);
+}
+
+.opcion-color:has(input:focus-visible) {
+  outline: 3px solid var(--palm-leaf);
+  outline-offset: 4px;
+}
+
+.selector-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem;
+  margin-bottom: 0.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.selector-mes .boton-texto {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 1.5rem;
+}
+
+.mes-elegido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.mes-elegido .texto-suave {
+  font-size: 0.8rem;
+}
+
+.ir-hoy {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+.origen-presupuesto {
+  font-size: 0.9rem;
+}
+
+.barra-presupuesto {
+  display: flex;
+  height: 14px;
+  margin: 0.5rem 0 0.4rem;
+  overflow: hidden;
+  background: #e8ebe0;
+  border-radius: 999px;
+}
+
+.barra-presupuesto span {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.estado-suma {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.estado-suma.completa {
+  color: var(--hunter-green);
+}
+
+.estado-suma.incompleta {
+  color: var(--error);
+}
+
+.lista-porcentajes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.nombre-porcentaje {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.control-porcentaje {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.control-porcentaje input {
+  width: 3.6rem;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-sm);
+  appearance: textfield;
+}
+
+.control-porcentaje input::-webkit-inner-spin-button,
+.control-porcentaje input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.boton-paso {
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primario);
+  cursor: pointer;
+  background: transparent;
+  border: 1.5px solid var(--primario);
+  border-radius: 50%;
+}
+
+.boton-paso:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.lista-porcentajes + .boton {
+  margin-top: 0.75rem;
+}
+
+.leyenda-presupuesto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.leyenda-presupuesto li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 /* ---------- Pantallas grandes (computador) ---------- */
 @media (min-width: 900px) {
   .app {
