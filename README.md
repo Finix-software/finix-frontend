@@ -30,3 +30,13 @@ npm run dev                  # http://localhost:5173
 | Variable       | Descripción                | Por defecto             |
 | -------------- | -------------------------- | ----------------------- |
 | `VITE_API_URL` | URL base de finix-backend  | `http://localhost:8080` |
+
+## Despliegue (Vercel)
+
+1. En Vercel: **Add New → Project** e importa `Finix-software/finix-frontend`.
+   Vercel detecta Vite; la configuración está en `vercel.json`.
+2. En **Environment Variables** agrega `VITE_API_URL` con la URL del backend en Render
+   (por ejemplo `https://finix-backend.onrender.com`, sin `/` al final).
+3. **Deploy.** Cada push a `main` vuelve a desplegar automáticamente.
+
+Si cambias `VITE_API_URL`, vuelve a desplegar: Vite la incrusta al compilar.
