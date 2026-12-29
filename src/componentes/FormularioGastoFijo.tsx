@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Grupo } from '../lib/configuracionApi'
 import { camposDeError, mensajeDeError } from '../lib/errores'
-import { facturasApi, mesATexto, mesSiguiente, textoAMes, type GastoFijo } from '../lib/facturasApi'
+import { facturasApi, mesATexto, mesSiguiente, textoAMes, textoTotalCuotas, type GastoFijo } from '../lib/facturasApi'
 import { formatearMontoEntrada, leerMonto, MONTO_MAXIMO } from '../lib/montos'
 import { mesActual, nombreMes } from '../lib/presupuesto'
 import { Alerta } from './Alerta'
+import { AvanceCuotas } from './AvanceCuotas'
 import { BotonEnviar } from './BotonEnviar'
 import { Campo } from './Campo'
 import { Dialogo } from './Dialogo'
@@ -125,12 +126,13 @@ export function FormularioGastoFijo({ gastoFijo, grupos, alCerrar, alGuardar }: 
     <Dialogo titulo={g ? 'Editar gasto fijo' : 'Nuevo gasto fijo'} alCerrar={alCerrar}>
       <form onSubmit={enviar} noValidate>
         {error && <Alerta tipo="error">{error}</Alerta>}
+        {g && <AvanceCuotas gastoFijo={g} />}
         {g && g.pagos > 0 && (
           <p className="texto-suave">Los cambios aplican a los meses sin pagar; lo ya pagado no cambia.</p>
         )}
 
         <div className="campo">
-          <label htmlFor={idMonto}>Monto esperado</label>
+          <label htmlFor={idMonto}>{porCuotas ? 'Valor de cada cuota' : 'Monto esperado'}</label>
           <div className={`entrada-monto${errores.monto ? ' con-error' : ''}`}>
             <span aria-hidden="true">$</span>
             <input
@@ -209,6 +211,11 @@ export function FormularioGastoFijo({ gastoFijo, grupos, alCerrar, alGuardar }: 
             />
           )}
         </div>
+        {porCuotas && textoTotalCuotas(monto, Number(cuotas)) && (
+          <p className="total-cuotas" aria-live="polite">
+            {textoTotalCuotas(monto, Number(cuotas))}
+          </p>
+        )}
 
         <Campo
           etiqueta="Día de pago (opcional)"

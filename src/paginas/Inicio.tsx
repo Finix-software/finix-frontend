@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Alerta } from '../componentes/Alerta'
 import { CategoriasMes, CifrasMes, GruposMes } from '../componentes/ResumenMes'
 import { useAuth } from '../contexto/useAuth'
+import { ahorroApi, type Ahorro } from '../lib/ahorroApi'
 import { mensajeDeError } from '../lib/errores'
 import { formatearPesos, primerNombre } from '../lib/formato'
 import { avance } from '../lib/montos'
@@ -17,6 +18,14 @@ export function Inicio() {
   const [mes] = useState(mesActual)
   const [resumen, setResumen] = useState<ResumenMes | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [ahorro, setAhorro] = useState<Ahorro | null>(null)
+
+  useEffect(() => {
+    ahorroApi
+      .listar()
+      .then(setAhorro)
+      .catch(() => setAhorro(null))
+  }, [])
 
   useEffect(() => {
     movimientosApi
@@ -85,6 +94,38 @@ export function Inicio() {
             <Link to={resumen.facturas.total === 0 ? '/facturas/gastos-fijos' : '/facturas'}>
               {resumen.facturas.total === 0 ? 'Agregar gastos fijos ›' : 'Ver facturas ›'}
             </Link>
+          </section>
+
+          <section className="tarjeta" aria-labelledby="titulo-bolsillos-inicio">
+            <h2 id="titulo-bolsillos-inicio">Tus bolsillos</h2>
+            {ahorro === null || ahorro.bolsillos.every((b) => b.archivado) ? (
+              <p className="texto-suave">Aún no tienes bolsillos de ahorro.</p>
+            ) : (
+              <>
+                <div className="fila-grupo-mes">
+                  <strong>Total {formatearPesos(ahorro.totalAhorrado)}</strong>
+                  <span className="queda">
+                    Este mes {resumen.ahorro.ahorrado < 0 ? '−' : '+'}
+                    {formatearPesos(Math.abs(resumen.ahorro.ahorrado))}
+                  </span>
+                </div>
+                <ul className="bolsillos-inicio">
+                  {[...ahorro.bolsillos]
+                    .filter((b) => !b.archivado)
+                    .sort((a, b) => b.saldo - a.saldo)
+                    .slice(0, 3)
+                    .map((b) => (
+                      <li key={b.id}>
+                        <span className="punto-color" style={{ background: b.color }} aria-hidden="true" />
+                        <span className="nombre-bolsillo">{b.nombre}</span>
+                        {b.avance !== null && <span className="texto-suave">{b.avance} %</span>}
+                        <strong>{formatearPesos(b.saldo)}</strong>
+                      </li>
+                    ))}
+                </ul>
+              </>
+            )}
+            <Link to="/ahorro">{ahorro?.bolsillos.length ? 'Ver ahorro ›' : 'Crear un bolsillo ›'}</Link>
           </section>
 
           <section className="tarjeta" aria-labelledby="titulo-presupuesto-inicio">

@@ -1279,6 +1279,204 @@ a {
   outline-offset: 2px;
 }
 
+/* ---------- Ahorro: bolsillos (Modulo 5) ---------- */
+.total-ahorro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cifra-grande {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--evergreen);
+  font-variant-numeric: tabular-nums;
+}
+
+.total-ahorro .barra-avance {
+  margin: 0.4rem 0 0.1rem;
+}
+
+.nota-ahorro {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+}
+
+.fila-bolsillo .datos-movimiento {
+  gap: 0.2rem;
+}
+
+.barra-avance.barra-bolsillo {
+  display: block;
+  height: 6px;
+  margin-top: 0.15rem;
+}
+
+.cabecera-bolsillo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cabecera-bolsillo h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cabecera-bolsillo h1 .punto-color {
+  width: 18px;
+  height: 18px;
+}
+
+.acciones-bolsillo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.acciones-bolsillo .boton {
+  width: 100%;
+  padding-inline: 0.4rem;
+}
+
+.icono-bolsillo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.icono-bolsillo.tipo-aporte {
+  color: var(--hunter-green);
+  background: #e4efd6;
+}
+
+.icono-bolsillo.tipo-rendimiento {
+  color: #7a5c00;
+  background: #fbefc4;
+}
+
+.icono-bolsillo.tipo-retiro {
+  color: var(--error);
+  background: #fbe3df;
+}
+
+.selector-tipo.selector-bolsillo {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 0.4rem;
+}
+
+.selector-bolsillo .tipo-aporte.activo {
+  color: #fff;
+  background: var(--hunter-green);
+  border-color: var(--hunter-green);
+}
+
+.selector-bolsillo .tipo-retiro.activo {
+  color: #fff;
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.selector-bolsillo .tipo-rendimiento.activo {
+  color: var(--evergreen);
+  background: var(--lime-cream);
+  border-color: var(--palm-leaf);
+}
+
+.ayuda-tipo {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.nota-formulario {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.etiqueta-ahorro {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--fern);
+  border-radius: 999px;
+}
+
+.monto-movimiento.ahorro {
+  color: var(--fern);
+}
+
+.bolsillos-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.75rem 0 1rem;
+  list-style: none;
+}
+
+.bolsillos-inicio li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bolsillos-inicio .nombre-bolsillo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bolsillos-inicio strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Gastos fijos por cuotas: total, llevas y te falta ---------- */
+.avance-cuotas {
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  background: #f4f8ec;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+}
+
+.avance-cuotas .totales-facturas {
+  margin-bottom: 0;
+}
+
+.avance-cuotas-compacto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.total-cuotas {
+  padding: 0.55rem 0.8rem;
+  margin: -0.25rem 0 1rem;
+  font-weight: 700;
+  color: var(--evergreen);
+  background: var(--lime-cream);
+  border-radius: var(--radio-sm);
+}
+
 /* ---------- Pantallas grandes (computador) ---------- */
 @media (min-width: 900px) {
   .app {

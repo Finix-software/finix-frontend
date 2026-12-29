@@ -8,6 +8,8 @@ import { Configuracion } from './paginas/Configuracion'
 import { Configurar2fa } from './paginas/Configurar2fa'
 import { Facturas } from './paginas/Facturas'
 import { GastosFijos } from './paginas/GastosFijos'
+import { Ahorro } from './paginas/Ahorro'
+import { Bolsillo } from './paginas/Bolsillo'
 import { Ingresar } from './paginas/Ingresar'
 import { Inicio } from './paginas/Inicio'
 import { Invitaciones } from './paginas/Invitaciones'
@@ -38,6 +40,8 @@ const router = createBrowserRouter([
       { path: 'movimientos', element: <Movimientos /> },
       { path: 'facturas', element: <Facturas /> },
       { path: 'facturas/gastos-fijos', element: <GastosFijos /> },
+      { path: 'ahorro', element: <Ahorro /> },
+      { path: 'ahorro/:id', element: <Bolsillo /> },
       { path: 'invitaciones', element: <Invitaciones /> },
       {
         path: 'configuracion',

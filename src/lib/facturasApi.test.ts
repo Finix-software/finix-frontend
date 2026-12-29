@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatearPesos } from './formato'
 import {
   estadoFactura,
   fechaPagoSugerida,
@@ -6,6 +7,7 @@ import {
   mesSiguiente,
   textoAMes,
   textoFrecuencia,
+  textoTotalCuotas,
   textoVencimiento,
   type GastoFijo,
 } from './facturasApi'
@@ -27,6 +29,10 @@ const base: GastoFijo = {
   terminado: false,
   vigente: true,
   pagos: 0,
+  cuotasPlan: null,
+  total: null,
+  pagado: null,
+  porPagar: null,
 }
 
 describe('estado y vencimiento de una factura', () => {
@@ -77,5 +83,13 @@ describe('meses y fechas', () => {
     const nov = { anio: 2026, mes: 11 }
     expect(fechaPagoSugerida({ vence: '2026-11-15' }, nov, '2026-12-29', '2026-11-30')).toBe('2026-11-15')
     expect(fechaPagoSugerida({ vence: null }, nov, '2026-12-29', '2026-11-30')).toBe('2026-11-30')
+  })
+
+  it('muestra el total de un plan por cuotas', () => {
+    expect(textoTotalCuotas(111_561, 3)).toBe(`Total: ${formatearPesos(334_683)} (3 cuotas de ${formatearPesos(111_561)})`)
+    expect(textoTotalCuotas(50_000, 1)).toBe(`Total: ${formatearPesos(50_000)} (1 cuota de ${formatearPesos(50_000)})`)
+    expect(textoTotalCuotas(null, 3)).toBeNull()
+    expect(textoTotalCuotas(111_561, 0)).toBeNull()
+    expect(textoTotalCuotas(111_561, Number(''))).toBeNull()
   })
 })

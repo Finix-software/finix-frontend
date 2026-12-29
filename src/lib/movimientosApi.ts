@@ -1,4 +1,5 @@
 import { solicitar } from './api'
+import type { AhorroResumen } from './ahorroApi'
 import type { FacturasResumen } from './facturasApi'
 
 export type TipoMovimiento = 'INGRESO' | 'GASTO'
@@ -71,6 +72,7 @@ export interface ResumenMes {
   grupos: GrupoResumen[]
   categorias: CategoriaResumen[]
   facturas: FacturasResumen
+  ahorro: AhorroResumen
 }
 
 const auth = { autenticada: true }

@@ -47,6 +47,8 @@ Diseño pensado primero para celular (navegación inferior) y adaptado a computa
 | `/movimientos?mes=AAAA-MM` | Ingresos y gastos del mes; botón + para registrar, tocar uno para editarlo |
 | `/facturas?mes=AAAA-MM` | Facturas del mes con su check de pagado (pide monto real y fecha) |
 | `/facturas/gastos-fijos` | Gastos fijos: cada mes o por cuotas; crear, editar, terminar, eliminar |
+| `/ahorro` | Total ahorrado, ahorro del mes frente al presupuesto y lista de bolsillos |
+| `/ahorro/:id` | Un bolsillo: saldo, meta, aportar / retirar / rendimiento e historial por mes |
 | `/perfil`         | Nombre, cambio de contraseña, acceso a la configuración y cerrar sesión |
 | `/configuracion/categorias`  | Grupos y sus categorías: crear, editar, mover, eliminar |
 | `/configuracion/presupuesto` | Porcentaje de cada grupo por mes (deben sumar 100 %) |

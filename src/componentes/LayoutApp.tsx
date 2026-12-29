@@ -14,7 +14,7 @@ const ITEMS: ItemNav[] = [
   { ruta: '/', texto: 'Inicio', icono: 'inicio' },
   { ruta: '/movimientos', texto: 'Movimientos', icono: 'movimientos' },
   { ruta: '/facturas', texto: 'Facturas', icono: 'facturas', tambien: ['/facturas/'] },
-  { ruta: '/ahorro', texto: 'Ahorro', icono: 'ahorro', pronto: true },
+  { ruta: '/ahorro', texto: 'Ahorro', icono: 'ahorro', tambien: ['/ahorro/'] },
   { ruta: '/perfil', texto: 'Perfil', icono: 'perfil', tambien: ['/configuracion', '/invitaciones'] },
 ]
 

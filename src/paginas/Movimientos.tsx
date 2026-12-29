@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Alerta } from '../componentes/Alerta'
 import { Dialogo } from '../componentes/Dialogo'
 import { FormularioMovimiento } from '../componentes/FormularioMovimiento'
 import { CifrasMes } from '../componentes/ResumenMes'
 import { SelectorMes } from '../componentes/SelectorMes'
+import { ahorroApi, textoTipo, type MovimientoBolsillo } from '../lib/ahorroApi'
 import { configuracionApi, type Grupo, type TipoIngreso } from '../lib/configuracionApi'
 import { mensajeDeError } from '../lib/errores'
 import { formatearPesos } from '../lib/formato'
@@ -129,16 +130,41 @@ interface PropsContenido {
   alAbrirSaldo(resumen: ResumenMes): void
 }
 
+/** Fila de la lista del mes: un ingreso o gasto, o un aporte / retiro de un bolsillo. */
+type Fila = { clase: 'movimiento'; fecha: string; m: Movimiento } | { clase: 'ahorro'; fecha: string; m: MovimientoBolsillo }
+
+/** Une los movimientos y los de bolsillos (ambos del mas reciente al mas antiguo) sin perder el orden. */
+function unir(lista: Movimiento[], ahorro: MovimientoBolsillo[]): Fila[] {
+  const filas: Fila[] = []
+  let i = 0
+  let j = 0
+  while (i < lista.length || j < ahorro.length) {
+    if (j >= ahorro.length || (i < lista.length && lista[i].fecha >= ahorro[j].fecha)) {
+      filas.push({ clase: 'movimiento', fecha: lista[i].fecha, m: lista[i++] })
+    } else {
+      filas.push({ clase: 'ahorro', fecha: ahorro[j].fecha, m: ahorro[j++] })
+    }
+  }
+  return filas
+}
+
 function ContenidoMes({ mes, version, filtro, alFiltrar, alAbrir, alAbrirSaldo }: PropsContenido) {
-  const [datos, setDatos] = useState<{ lista: Movimiento[]; resumen: ResumenMes } | null>(null)
+  const navegar = useNavigate()
+  const [datos, setDatos] = useState<{ lista: Movimiento[]; ahorro: MovimientoBolsillo[]; resumen: ResumenMes } | null>(
+    null,
+  )
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let vigente = true
-    Promise.all([movimientosApi.listar(mes.anio, mes.mes), movimientosApi.resumen(mes.anio, mes.mes)])
-      .then(([lista, resumen]) => {
+    Promise.all([
+      movimientosApi.listar(mes.anio, mes.mes),
+      movimientosApi.resumen(mes.anio, mes.mes),
+      ahorroApi.delMes(mes.anio, mes.mes),
+    ])
+      .then(([lista, resumen, ahorro]) => {
         if (!vigente) return
-        setDatos({ lista, resumen })
+        setDatos({ lista, ahorro, resumen })
         setError(null)
       })
       .catch((e: unknown) => vigente && setError(mensajeDeError(e)))
@@ -151,9 +177,13 @@ function ContenidoMes({ mes, version, filtro, alFiltrar, alAbrir, alAbrirSaldo }
     return error ? <Alerta tipo="error">{error}</Alerta> : <p className="texto-suave">Cargando…</p>
   }
 
-  const { lista, resumen } = datos
+  const { lista, ahorro, resumen } = datos
   const hoy = hoyBogota()
-  const visibles = filtro === 'TODOS' ? lista : lista.filter((m) => m.tipo === filtro)
+  // Los aportes y retiros no son ingresos ni gastos: solo se ven con "Todos"
+  const visibles: Fila[] =
+    filtro === 'TODOS'
+      ? unir(lista, ahorro)
+      : lista.filter((m) => m.tipo === filtro).map((m) => ({ clase: 'movimiento', fecha: m.fecha, m }))
   const anterior = nombreMes(mesAnterior(resumen), false)
   const negativo = resumen.saldoAnterior < 0
 
@@ -222,7 +252,7 @@ function ContenidoMes({ mes, version, filtro, alFiltrar, alAbrir, alAbrirSaldo }
       {visibles.length === 0 ? (
         <div className="tarjeta centrado">
           <p className="texto-suave" style={{ marginBottom: 0 }}>
-            {lista.length === 0
+            {lista.length === 0 && ahorro.length === 0
               ? `No hay movimientos en ${nombreMes(mes, false)}. Toca + para registrar el primero.`
               : `No hay ${filtro === 'GASTO' ? 'gastos' : 'ingresos'} en ${nombreMes(mes, false)}.`}
           </p>
@@ -232,37 +262,66 @@ function ContenidoMes({ mes, version, filtro, alFiltrar, alAbrir, alAbrirSaldo }
           <section key={dia.fecha} className="dia-movimientos" aria-label={tituloDia(dia.fecha, hoy)}>
             <h2 className="titulo-dia">{tituloDia(dia.fecha, hoy)}</h2>
             <ul className="tarjeta lista-movimientos">
-              {dia.items.map((m) => (
-                <li key={m.id}>
-                  <button type="button" className="fila-movimiento" onClick={() => alAbrir(m)}>
+              {dia.items.map((fila) =>
+                fila.clase === 'ahorro' ? (
+                  <FilaAhorro key={`a${fila.m.id}`} m={fila.m} alAbrir={() => navegar(`/ahorro/${fila.m.bolsilloId}`)} />
+                ) : (
+                <li key={fila.m.id}>
+                  <button type="button" className="fila-movimiento" onClick={() => alAbrir(fila.m)}>
                     <span
                       className="punto-color"
-                      style={{ background: m.tipo === 'GASTO' ? (m.categoriaColor ?? '#6c757d') : 'var(--fern)' }}
+                      style={{ background: fila.m.tipo === 'GASTO' ? (fila.m.categoriaColor ?? '#6c757d') : 'var(--fern)' }}
                       aria-hidden="true"
                     />
                     <span className="datos-movimiento">
                       <span className="concepto">
-                        {m.concepto}
-                        {m.gastoFijoId !== null && <span className="etiqueta-factura">Factura</span>}
+                        {fila.m.concepto}
+                        {fila.m.gastoFijoId !== null && <span className="etiqueta-factura">Factura</span>}
                       </span>
                       <span className="texto-suave detalle">
-                        {m.tipo === 'GASTO'
-                          ? `${m.categoriaNombre ?? ''}${m.categoriaArchivada ? ' (eliminada)' : ''}`
-                          : (m.tipoIngresoNombre ?? 'Ingreso')}
+                        {fila.m.tipo === 'GASTO'
+                          ? `${fila.m.categoriaNombre ?? ''}${fila.m.categoriaArchivada ? ' (eliminada)' : ''}`
+                          : (fila.m.tipoIngresoNombre ?? 'Ingreso')}
                       </span>
                     </span>
-                    <span className={`monto-movimiento ${m.tipo === 'GASTO' ? 'gasto' : 'ingreso'}`}>
-                      {m.tipo === 'GASTO' ? '−' : '+'}
-                      {formatearPesos(m.monto)}
+                    <span className={`monto-movimiento ${fila.m.tipo === 'GASTO' ? 'gasto' : 'ingreso'}`}>
+                      {fila.m.tipo === 'GASTO' ? '−' : '+'}
+                      {formatearPesos(fila.m.monto)}
                     </span>
                   </button>
                 </li>
-              ))}
+                ),
+              )}
             </ul>
           </section>
         ))
       )}
     </>
+  )
+}
+
+/** Aporte (sale del disponible) o retiro (vuelve) de un bolsillo; al tocarlo se abre el bolsillo. */
+function FilaAhorro({ m, alAbrir }: { m: MovimientoBolsillo; alAbrir(): void }) {
+  const aporte = m.tipo === 'APORTE'
+  return (
+    <li>
+      <button type="button" className="fila-movimiento" onClick={alAbrir}>
+        <span className="punto-color" style={{ background: m.bolsilloColor ?? 'var(--palm-leaf)' }} aria-hidden="true" />
+        <span className="datos-movimiento">
+          <span className="concepto">
+            {m.concepto ?? `${textoTipo(m.tipo)} ${aporte ? 'a' : 'de'} ${m.bolsilloNombre ?? 'un bolsillo'}`}
+            <span className="etiqueta-ahorro">Ahorro</span>
+          </span>
+          <span className="texto-suave detalle">
+            {textoTipo(m.tipo)} · {m.bolsilloNombre}
+          </span>
+        </span>
+        <span className={`monto-movimiento ${aporte ? 'ahorro' : 'ingreso'}`}>
+          {aporte ? '−' : '+'}
+          {formatearPesos(m.monto)}
+        </span>
+      </button>
+    </li>
   )
 }
 

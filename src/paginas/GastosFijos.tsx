@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Alerta } from '../componentes/Alerta'
+import { AvanceCuotas } from '../componentes/AvanceCuotas'
 import { FormularioGastoFijo } from '../componentes/FormularioGastoFijo'
 import { configuracionApi, type Grupo } from '../lib/configuracionApi'
 import { mensajeDeError } from '../lib/errores'
@@ -96,6 +97,7 @@ function ListaGastos({ titulo, lista, alAbrir }: { titulo: string; lista: GastoF
                   {g.diaPago !== null ? ` · Día ${g.diaPago}` : ''}
                 </span>
                 <span className="texto-suave detalle">{textoFrecuencia(g)}</span>
+                <AvanceCuotas gastoFijo={g} compacto />
               </span>
               <span className="monto-movimiento">{formatearPesos(g.monto)}</span>
             </button>

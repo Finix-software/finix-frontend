@@ -1,4 +1,5 @@
 import { solicitar } from './api'
+import { formatearPesos } from './formato'
 import { nombreMes, type Mes } from './presupuesto'
 
 /** Un gasto fijo: cada mes desde el mes de inicio, o solo durante "cuotas" meses. */
@@ -22,6 +23,14 @@ export interface GastoFijo {
   vigente: boolean
   /** Meses ya pagados. */
   pagos: number
+  /** Solo por cuotas (null si va cada mes): meses del plan (menos si se termino antes). */
+  cuotasPlan: number | null
+  /** Valor de la cuota x cuotasPlan. */
+  total: number | null
+  /** Lo que de verdad se ha pagado en sus cuotas. */
+  pagado: number | null
+  /** total - pagado (nunca negativo). */
+  porPagar: number | null
 }
 
 export interface DatosGastoFijo {
@@ -150,4 +159,11 @@ export function textoAMes(texto: string): Mes | null {
 export function fechaPagoSugerida(f: Pick<Factura, 'vence'>, mes: Mes, hoy: string, sugerida: string): string {
   if (hoy.slice(0, 7) === mesATexto(mes)) return hoy
   return f.vence ?? sugerida
+}
+
+/** "Total: $ 334.683 (3 cuotas de $ 111.561)"; null si aun no hay monto o numero de cuotas valido. */
+export function textoTotalCuotas(cuota: number | null, cuotas: number): string | null {
+  if (!cuota || !Number.isInteger(cuotas) || cuotas < 1 || cuotas > 120) return null
+  const detalle = cuotas === 1 ? `1 cuota de ${formatearPesos(cuota)}` : `${cuotas} cuotas de ${formatearPesos(cuota)}`
+  return `Total: ${formatearPesos(cuota * cuotas)} (${detalle})`
 }
