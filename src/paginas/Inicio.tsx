@@ -5,6 +5,7 @@ import { CategoriasMes, CifrasMes, GruposMes } from '../componentes/ResumenMes'
 import { useAuth } from '../contexto/useAuth'
 import { mensajeDeError } from '../lib/errores'
 import { formatearPesos, primerNombre } from '../lib/formato'
+import { avance } from '../lib/montos'
 import { mesAnterior, movimientosApi, type ResumenMes } from '../lib/movimientosApi'
 import { mesActual, nombreMes } from '../lib/presupuesto'
 
@@ -59,6 +60,32 @@ export function Inicio() {
               <Link to="/movimientos">Movimientos</Link>.
             </Alerta>
           )}
+
+          <section className="tarjeta tarjeta-facturas" aria-labelledby="titulo-facturas-inicio">
+            <h2 id="titulo-facturas-inicio">Facturas del mes</h2>
+            {resumen.facturas.total === 0 ? (
+              <p className="texto-suave">Aún no tienes gastos fijos.</p>
+            ) : (
+              <>
+                <div className="fila-grupo-mes">
+                  <strong>
+                    {resumen.facturas.pagadas} de {resumen.facturas.total} pagadas
+                  </strong>
+                  <span className={resumen.facturas.porPagar > 0 ? 'queda' : 'queda listo'}>
+                    {resumen.facturas.porPagar > 0
+                      ? `Por pagar ${formatearPesos(resumen.facturas.porPagar)}`
+                      : 'Todo pagado ✓'}
+                  </span>
+                </div>
+                <div className="barra-avance" aria-hidden="true">
+                  <span style={{ width: `${avance(resumen.facturas.pagadas, resumen.facturas.total).ancho}%` }} />
+                </div>
+              </>
+            )}
+            <Link to={resumen.facturas.total === 0 ? '/facturas/gastos-fijos' : '/facturas'}>
+              {resumen.facturas.total === 0 ? 'Agregar gastos fijos ›' : 'Ver facturas ›'}
+            </Link>
+          </section>
 
           <section className="tarjeta" aria-labelledby="titulo-presupuesto-inicio">
             <h2 id="titulo-presupuesto-inicio">Presupuesto por grupo</h2>

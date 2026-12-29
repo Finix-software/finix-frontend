@@ -1,51 +1,64 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { IconoNav, type NombreIcono } from './IconoNav'
 
 interface ItemNav {
   ruta: string
   texto: string
-  icono: string
+  icono: NombreIcono
   pronto?: boolean
   /** Otras rutas en las que este item se ve activo (p. ej. Perfil en Configuracion). */
   tambien?: string[]
 }
 
 const ITEMS: ItemNav[] = [
-  { ruta: '/', texto: 'Inicio', icono: '🏠' },
-  { ruta: '/movimientos', texto: 'Movimientos', icono: '📒' },
-  { ruta: '/ahorro', texto: 'Ahorro', icono: '🐷', pronto: true },
-  { ruta: '/perfil', texto: 'Perfil', icono: '👤', tambien: ['/configuracion', '/invitaciones'] },
+  { ruta: '/', texto: 'Inicio', icono: 'inicio' },
+  { ruta: '/movimientos', texto: 'Movimientos', icono: 'movimientos' },
+  { ruta: '/facturas', texto: 'Facturas', icono: 'facturas', tambien: ['/facturas/'] },
+  { ruta: '/ahorro', texto: 'Ahorro', icono: 'ahorro', pronto: true },
+  { ruta: '/perfil', texto: 'Perfil', icono: 'perfil', tambien: ['/configuracion', '/invitaciones'] },
 ]
 
 function Enlaces() {
   const { pathname } = useLocation()
-  return ITEMS.map((item) =>
-    item.pronto ? (
-      <span key={item.ruta} className="nav-item deshabilitado" aria-disabled="true" title="Próximamente">
-        <span className="icono-nav" aria-hidden="true">
-          {item.icono}
+  return ITEMS.map((item) => {
+    if (item.pronto) {
+      return (
+        <span
+          key={item.ruta}
+          className="nav-item deshabilitado"
+          aria-disabled="true"
+          aria-label={`${item.texto} (próximamente)`}
+          title="Próximamente"
+        >
+          <IconoNav nombre={item.icono} />
+          <span className="texto-nav">{item.texto}</span>
         </span>
-        {item.texto}
-      </span>
-    ) : (
+      )
+    }
+    const activo =
+      (item.ruta === '/' ? pathname === '/' : pathname === item.ruta) ||
+      (item.tambien?.some((r) => pathname.startsWith(r)) ?? false)
+    return (
       <NavLink
         key={item.ruta}
         to={item.ruta}
         end
-        className={({ isActive }) => {
-          const activo = isActive || item.tambien?.some((r) => pathname.startsWith(r))
-          return `nav-item${activo ? ' activo' : ''}`
-        }}
+        aria-label={item.texto}
+        title={item.texto}
+        aria-current={activo ? 'page' : undefined}
+        className={`nav-item${activo ? ' activo' : ''}`}
       >
-        <span className="icono-nav" aria-hidden="true">
-          {item.icono}
-        </span>
-        {item.texto}
+        <IconoNav nombre={item.icono} activo={activo} />
+        <span className="texto-nav">{item.texto}</span>
       </NavLink>
-    ),
-  )
+    )
+  })
 }
 
-/** Marco de la app con sesion: cabecera, contenido y navegacion (abajo en celular, arriba en computador). */
+/**
+ * Marco de la app con sesion: cabecera, contenido y navegacion. En celular, barra inferior solo con
+ * iconos (el activo dentro de un circulo); en computador, menu superior con texto.
+ */
 export function LayoutApp() {
   return (
     <div className="app">

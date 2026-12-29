@@ -3,6 +3,7 @@ import { Navigate } from 'react-router'
 import { Alerta } from '../componentes/Alerta'
 import { BotonEnviar } from '../componentes/BotonEnviar'
 import { Campo } from '../componentes/Campo'
+import { useConfirmacion } from '../componentes/useConfirmacion'
 import { useAuth } from '../contexto/useAuth'
 import { mensajeDeError } from '../lib/errores'
 import { formatearFecha } from '../lib/formato'
@@ -36,6 +37,7 @@ function GestionInvitaciones() {
   const [lista, setLista] = useState<InvitacionResumen[] | null>(null)
   const [errorLista, setErrorLista] = useState<string | null>(null)
   const [creada, setCreada] = useState<InvitacionCreada | null>(null)
+  const [preguntar, confirmacion] = useConfirmacion()
 
   const cargar = useCallback(() => {
     invitacionesApi
@@ -50,8 +52,22 @@ function GestionInvitaciones() {
   useEffect(cargar, [cargar])
 
   async function cancelar(invitacion: InvitacionResumen) {
-    const nombre = invitacion.nota ? ` "${invitacion.nota}"` : ''
-    if (!window.confirm(`¿Cancelar la invitación${nombre}? El enlace dejará de funcionar.`)) return
+    const confirmado = await preguntar({
+      titulo: '¿Cancelar la invitación?',
+      mensaje: invitacion.nota ? (
+        <>
+          La invitación <strong>{invitacion.nota}</strong> deja de funcionar y nadie podrá crear una cuenta con ese
+          código.
+        </>
+      ) : (
+        'El enlace deja de funcionar y nadie podrá crear una cuenta con ese código.'
+      ),
+      textoConfirmar: 'Cancelar invitación',
+      textoCancelar: 'Volver',
+      icono: '✉️',
+      peligro: true,
+    })
+    if (!confirmado) return
     try {
       await invitacionesApi.cancelar(invitacion.id)
       cargar()
@@ -113,6 +129,7 @@ function GestionInvitaciones() {
           </ul>
         )}
       </section>
+      {confirmacion}
     </>
   )
 }

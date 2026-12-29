@@ -6,6 +6,8 @@ import { CategoriasGrupos } from './paginas/CategoriasGrupos'
 import { CodigosRecuperacion } from './paginas/CodigosRecuperacion'
 import { Configuracion } from './paginas/Configuracion'
 import { Configurar2fa } from './paginas/Configurar2fa'
+import { Facturas } from './paginas/Facturas'
+import { GastosFijos } from './paginas/GastosFijos'
 import { Ingresar } from './paginas/Ingresar'
 import { Inicio } from './paginas/Inicio'
 import { Invitaciones } from './paginas/Invitaciones'
@@ -34,6 +36,8 @@ const router = createBrowserRouter([
       { index: true, element: <Inicio /> },
       { path: 'perfil', element: <Perfil /> },
       { path: 'movimientos', element: <Movimientos /> },
+      { path: 'facturas', element: <Facturas /> },
+      { path: 'facturas/gastos-fijos', element: <GastosFijos /> },
       { path: 'invitaciones', element: <Invitaciones /> },
       {
         path: 'configuracion',

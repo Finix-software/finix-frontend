@@ -1,4 +1,5 @@
 import { solicitar } from './api'
+import type { FacturasResumen } from './facturasApi'
 
 export type TipoMovimiento = 'INGRESO' | 'GASTO'
 
@@ -15,6 +16,9 @@ export interface Movimiento {
   categoriaArchivada: boolean
   tipoIngresoId: number | null
   tipoIngresoNombre: string | null
+  /** Solo si es el pago de una factura: el gasto fijo y el mes (AAAAMM) que paga. */
+  gastoFijoId: number | null
+  periodoFactura: number | null
 }
 
 export interface DatosMovimiento {
@@ -66,6 +70,7 @@ export interface ResumenMes {
   disponible: number
   grupos: GrupoResumen[]
   categorias: CategoriaResumen[]
+  facturas: FacturasResumen
 }
 
 const auth = { autenticada: true }

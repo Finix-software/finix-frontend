@@ -3,6 +3,7 @@ import { Alerta } from '../componentes/Alerta'
 import { BotonEnviar } from '../componentes/BotonEnviar'
 import { Campo } from '../componentes/Campo'
 import { Dialogo } from '../componentes/Dialogo'
+import { useConfirmacion } from '../componentes/useConfirmacion'
 import { configuracionApi, type Categoria, type Grupo } from '../lib/configuracionApi'
 import { camposDeError, mensajeDeError } from '../lib/errores'
 import { PALETA } from '../lib/presupuesto'
@@ -30,9 +31,21 @@ export function CategoriasGrupos() {
   useEffect(cargar, [cargar])
 
   const cerrar = useCallback(() => setEdicion(null), [])
+  const [preguntar, confirmacion] = useConfirmacion()
 
   async function eliminarGrupo(grupo: Grupo) {
-    if (!window.confirm(`¿Eliminar el grupo "${grupo.nombre}"?`)) return
+    const confirmado = await preguntar({
+      titulo: '¿Eliminar el grupo?',
+      mensaje: (
+        <>
+          Se elimina el grupo <strong>{grupo.nombre}</strong>. Tus movimientos ya registrados no se borran.
+        </>
+      ),
+      textoConfirmar: 'Eliminar',
+      icono: '🗑️',
+      peligro: true,
+    })
+    if (!confirmado) return
     try {
       await configuracionApi.eliminarGrupo(grupo.id)
       cargar()
@@ -145,6 +158,7 @@ export function CategoriasGrupos() {
           }}
         />
       )}
+      {confirmacion}
     </>
   )
 }
@@ -162,6 +176,7 @@ function EditarCategoria({ categoria, grupoInicial, grupos, sugerido, alCerrar, 
   const [nombre, setNombre] = useState(categoria?.nombre ?? '')
   const [grupoId, setGrupoId] = useState(categoria?.grupoId ?? grupoInicial)
   const [color, setColor] = useState(categoria?.color ?? sugerido)
+  const [preguntar, confirmacion] = useConfirmacion()
   const [error, setError] = useState<string | null>(null)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [cargando, setCargando] = useState(false)
@@ -189,7 +204,18 @@ function EditarCategoria({ categoria, grupoInicial, grupos, sugerido, alCerrar, 
 
   async function eliminar() {
     if (!categoria) return
-    if (!window.confirm(`¿Eliminar la categoría "${categoria.nombre}"?`)) return
+    const confirmado = await preguntar({
+      titulo: '¿Eliminar la categoría?',
+      mensaje: (
+        <>
+          Se elimina <strong>{categoria.nombre}</strong>. Los gastos que ya la usan la conservan.
+        </>
+      ),
+      textoConfirmar: 'Eliminar',
+      icono: '🗑️',
+      peligro: true,
+    })
+    if (!confirmado) return
     try {
       await configuracionApi.eliminarCategoria(categoria.id)
       alGuardar()
@@ -251,6 +277,7 @@ function EditarCategoria({ categoria, grupoInicial, grupos, sugerido, alCerrar, 
           </button>
         </div>
       </form>
+      {confirmacion}
     </Dialogo>
   )
 }

@@ -3,10 +3,12 @@ import type { Grupo, TipoIngreso } from '../lib/configuracionApi'
 import { camposDeError, mensajeDeError } from '../lib/errores'
 import { formatearMontoEntrada, leerMonto, MONTO_MAXIMO } from '../lib/montos'
 import { movimientosApi, type Movimiento, type TipoMovimiento } from '../lib/movimientosApi'
+import { nombreMes } from '../lib/presupuesto'
 import { Alerta } from './Alerta'
 import { BotonEnviar } from './BotonEnviar'
 import { Campo } from './Campo'
 import { Dialogo } from './Dialogo'
+import { useConfirmacion } from './useConfirmacion'
 
 interface Props {
   /** null = movimiento nuevo */
@@ -32,6 +34,17 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
   const [aviso, setAviso] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
   const idMonto = useId()
+  const [preguntar, confirmacion] = useConfirmacion()
+
+  // Pago de una factura: sigue siendo un gasto y su fecha debe quedar en el mes de la factura
+  const periodo = movimiento?.periodoFactura ?? null
+  const mesFactura = periodo !== null ? { anio: Math.floor(periodo / 100), mes: periodo % 100 } : null
+  const limites = mesFactura
+    ? {
+        min: `${mesFactura.anio}-${String(mesFactura.mes).padStart(2, '0')}-01`,
+        max: `${mesFactura.anio}-${String(mesFactura.mes).padStart(2, '0')}-${new Date(Date.UTC(mesFactura.anio, mesFactura.mes, 0)).getUTCDate()}`,
+      }
+    : { min: '2000-01-01', max: '2100-12-31' }
 
   // Categorias activas; si el gasto tiene una ya eliminada, se muestra para poder conservarla
   const categorias = grupos.filter((g) => !g.esAhorro).flatMap((g) => g.categorias)
@@ -51,6 +64,9 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
     if (!concepto.trim()) e.concepto = 'Escribe un concepto'
     if (tipo === 'GASTO' && !categoriaId) e.categoriaId = 'Elige una categoría'
     if (!fecha) e.fecha = 'Elige la fecha'
+    else if (mesFactura && (fecha < limites.min || fecha > limites.max)) {
+      e.fecha = `Debe ser una fecha de ${nombreMes(mesFactura, false)}`
+    }
     return e
   }
 
@@ -87,7 +103,22 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
 
   async function eliminar() {
     if (!movimiento) return
-    if (!window.confirm(`¿Eliminar "${movimiento.concepto}"? No se puede deshacer.`)) return
+    const confirmado = await preguntar({
+      titulo: `¿Eliminar este ${movimiento.tipo === 'GASTO' ? 'gasto' : 'ingreso'}?`,
+      mensaje: mesFactura ? (
+        <>
+          <strong>{movimiento.concepto}</strong> se borra y la factura de {nombreMes(mesFactura, false)} queda sin pagar.
+        </>
+      ) : (
+        <>
+          <strong>{movimiento.concepto}</strong> se borra de tus movimientos. No se puede deshacer.
+        </>
+      ),
+      textoConfirmar: 'Eliminar',
+      icono: '🗑️',
+      peligro: true,
+    })
+    if (!confirmado) return
     try {
       await movimientosApi.eliminar(movimiento.id)
       alGuardar(movimiento.fecha)
@@ -109,8 +140,13 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
       <form onSubmit={enviar} noValidate>
         {error && <Alerta tipo="error">{error}</Alerta>}
         {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
+        {mesFactura && (
+          <Alerta tipo="info">
+            Es el pago de una factura de {nombreMes(mesFactura, false)}. Si lo eliminas, la factura queda sin pagar.
+          </Alerta>
+        )}
 
-        <div className="selector-tipo" role="radiogroup" aria-label="Tipo de movimiento">
+        {!mesFactura && <div className="selector-tipo" role="radiogroup" aria-label="Tipo de movimiento">
           {(['GASTO', 'INGRESO'] as const).map((t) => (
             <button
               key={t}
@@ -123,7 +159,7 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
               {t === 'GASTO' ? 'Gasto' : 'Ingreso'}
             </button>
           ))}
-        </div>
+        </div>}
 
         <div className="campo">
           <label htmlFor={idMonto}>Monto</label>
@@ -197,8 +233,8 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
         <Campo
           etiqueta="Fecha"
           type="date"
-          min="2000-01-01"
-          max="2100-12-31"
+          min={limites.min}
+          max={limites.max}
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
           error={errores.fecha}
@@ -221,6 +257,7 @@ export function FormularioMovimiento({ movimiento, fechaInicial, grupos, tipos, 
           </button>
         </div>
       </form>
+      {confirmacion}
     </Dialogo>
   )
 }

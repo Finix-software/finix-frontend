@@ -45,6 +45,8 @@ Diseño pensado primero para celular (navegación inferior) y adaptado a computa
 | `/recuperar`      | Olvidé mi contraseña (correo + código 2FA) |
 | `/`               | Inicio: cifras del mes, presupuesto por grupo en pesos y gasto por categoría |
 | `/movimientos?mes=AAAA-MM` | Ingresos y gastos del mes; botón + para registrar, tocar uno para editarlo |
+| `/facturas?mes=AAAA-MM` | Facturas del mes con su check de pagado (pide monto real y fecha) |
+| `/facturas/gastos-fijos` | Gastos fijos: cada mes o por cuotas; crear, editar, terminar, eliminar |
 | `/perfil`         | Nombre, cambio de contraseña, acceso a la configuración y cerrar sesión |
 | `/configuracion/categorias`  | Grupos y sus categorías: crear, editar, mover, eliminar |
 | `/configuracion/presupuesto` | Porcentaje de cada grupo por mes (deben sumar 100 %) |

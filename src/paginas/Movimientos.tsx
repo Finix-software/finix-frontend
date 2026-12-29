@@ -241,7 +241,10 @@ function ContenidoMes({ mes, version, filtro, alFiltrar, alAbrir, alAbrirSaldo }
                       aria-hidden="true"
                     />
                     <span className="datos-movimiento">
-                      <span className="concepto">{m.concepto}</span>
+                      <span className="concepto">
+                        {m.concepto}
+                        {m.gastoFijoId !== null && <span className="etiqueta-factura">Factura</span>}
+                      </span>
                       <span className="texto-suave detalle">
                         {m.tipo === 'GASTO'
                           ? `${m.categoriaNombre ?? ''}${m.categoriaArchivada ? ' (eliminada)' : ''}`

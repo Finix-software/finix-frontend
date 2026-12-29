@@ -3,6 +3,7 @@ import { Alerta } from '../componentes/Alerta'
 import { BotonEnviar } from '../componentes/BotonEnviar'
 import { Campo } from '../componentes/Campo'
 import { Dialogo } from '../componentes/Dialogo'
+import { useConfirmacion } from '../componentes/useConfirmacion'
 import { configuracionApi, type TipoIngreso } from '../lib/configuracionApi'
 import { mensajeDeError } from '../lib/errores'
 
@@ -25,9 +26,21 @@ export function TiposIngreso() {
   useEffect(cargar, [cargar])
 
   const cerrar = useCallback(() => setEditando(null), [])
+  const [preguntar, confirmacion] = useConfirmacion()
 
   async function eliminar(tipo: TipoIngreso) {
-    if (!window.confirm(`¿Eliminar el tipo de ingreso "${tipo.nombre}"?`)) return
+    const confirmado = await preguntar({
+      titulo: '¿Eliminar el tipo de ingreso?',
+      mensaje: (
+        <>
+          Se elimina <strong>{tipo.nombre}</strong>. Los ingresos que ya lo usan lo conservan.
+        </>
+      ),
+      textoConfirmar: 'Eliminar',
+      icono: '🗑️',
+      peligro: true,
+    })
+    if (!confirmado) return
     try {
       await configuracionApi.eliminarTipo(tipo.id)
       cargar()
@@ -81,6 +94,7 @@ export function TiposIngreso() {
           }}
         />
       )}
+      {confirmacion}
     </>
   )
 }
