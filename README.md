@@ -16,6 +16,9 @@ cp .env.example .env.local   # ajusta VITE_API_URL si el backend no está en loc
 npm run dev                  # http://localhost:5173
 ```
 
+Para probar sin PostgreSQL, arranca el backend con `./mvnw spring-boot:test-run`
+(base en memoria). Crea la primera cuenta en `/registro/inicial` con el código `FINIX-PRUEBA`.
+
 ## Scripts
 
 | Comando           | Qué hace                              |
@@ -24,6 +27,43 @@ npm run dev                  # http://localhost:5173
 | `npm run build`   | Compila para producción en `dist/`    |
 | `npm run preview` | Sirve la compilación de producción    |
 | `npm run lint`    | Revisa el código con oxlint           |
+| `npm test`        | Ejecuta las pruebas con Vitest        |
+
+## Pantallas
+
+Diseño pensado primero para celular (navegación inferior) y adaptado a computador
+(navegación superior desde 900 px).
+
+| Ruta              | Pantalla |
+| ----------------- | -------- |
+| `/ingresar`       | Iniciar sesión (correo + contraseña) |
+| `/registro?inv=…` | Crear cuenta con enlace + código de invitación |
+| `/registro/inicial` | Primera cuenta (administradora), solo una vez |
+| `/2fa/configurar` | Alerta obligatoria + QR para vincular la app autenticadora |
+| `/2fa/codigos`    | Códigos de recuperación (se muestran una sola vez) |
+| `/2fa/verificar`  | Código de 6 dígitos o de recuperación |
+| `/recuperar`      | Olvidé mi contraseña (correo + código 2FA) |
+| `/`               | Inicio |
+| `/perfil`         | Nombre, cambio de contraseña y cerrar sesión |
+| `/invitaciones`   | Solo administradora: generar, ver y cancelar invitaciones |
+
+## Sesión
+
+El token de acceso (15 min) vive solo en memoria; el de renovación (30 días) se guarda
+en `localStorage` para no pedir contraseña y código cada vez. `src/lib/api.ts` renueva
+la sesión automáticamente cuando el acceso vence o el backend responde 401.
+
+## Estructura
+
+```
+src/
+├── App.tsx            # rutas
+├── componentes/       # piezas reutilizables y marcos de pantalla
+├── contexto/          # AuthContext: usuario y pasos del 2FA
+├── lib/               # cliente de la API, sesión, formato COP, validaciones
+├── paginas/           # una pantalla por archivo
+└── estilos/tema.css   # paleta y estilos (mobile-first)
+```
 
 ## Variables de entorno
 
