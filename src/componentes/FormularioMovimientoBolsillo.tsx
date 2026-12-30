@@ -18,6 +18,13 @@ import { Dialogo } from './Dialogo'
 import { CampoMonto } from './FormularioBolsillo'
 import { useConfirmacion } from './useConfirmacion'
 
+/** Ejemplo del campo Concepto según lo que se registra. */
+const EJEMPLO_CONCEPTO: Record<TipoMovimientoBolsillo, string> = {
+  APORTE: 'Ej.: Aporte de la quincena',
+  RETIRO: 'Ej.: Pago del tiquete',
+  RENDIMIENTO: 'Ej.: Intereses de diciembre',
+}
+
 interface Props {
   bolsillo: Bolsillo
   /** null = movimiento nuevo del tipo indicado */
@@ -142,7 +149,7 @@ export function FormularioMovimientoBolsillo({
         <Campo
           etiqueta="Concepto (opcional)"
           maxLength={100}
-          placeholder={tipo === 'RENDIMIENTO' ? 'Ej.: Intereses de diciembre' : 'Ej.: Aporte de la quincena'}
+          placeholder={EJEMPLO_CONCEPTO[tipo]}
           value={concepto}
           onChange={(e) => setConcepto(e.target.value)}
           error={errores.concepto}
